@@ -151,7 +151,30 @@ class _ImageSearchScreenState extends State<ImageSearchScreen>
                 _buildHeader(),
                 SizedBox(height: 28),
                 _buildSearchBar(),
-                SizedBox(height: 32),
+                SizedBox(height: 8),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 24),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.tips_and_updates_outlined,
+                        color: AppColors.accent,
+                        size: 15,
+                      ),
+                      SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'For better predictions, photograph the part on a white background.',
+                          style: AppTypography.caption.copyWith(
+                            color: AppColors.textMuted,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: 8),
                 _buildSectionLabel('HOW IT WORKS'),
                 SizedBox(height: 14),
                 Expanded(child: _buildFeatureList()),

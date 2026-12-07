@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'recovery_link_parser.dart';
 import 'update_password_screen.dart';
 import '../core/theme/app_spacing.dart';
 import '../core/theme/app_typography.dart';
@@ -55,35 +56,24 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
     setState(() => _loading = true);
     try {
-      String token = input;
-      String? accessToken;
-      String? refreshToken;
+      final recoveryInput = parseRecoveryInput(input);
 
-      if (input.startsWith('http') || input.contains('://') || input.contains('#') || input.contains('?')) {
-        try {
-          final uri = Uri.parse(input);
-          if (uri.queryParameters.containsKey('token')) {
-            token = uri.queryParameters['token']!;
-          } else if (uri.queryParameters.containsKey('token_hash')) {
-            token = uri.queryParameters['token_hash']!;
-          }
-
-          if (uri.fragment.isNotEmpty) {
-            final fragmentParams = Uri.splitQueryString(uri.fragment);
-            if (fragmentParams.containsKey('access_token')) {
-              accessToken = fragmentParams['access_token'];
-              refreshToken = fragmentParams['refresh_token'];
-            }
-          }
-        } catch (_) {}
-      }
-
-      if (accessToken != null && refreshToken != null) {
-        await Supabase.instance.client.auth.setSession(refreshToken);
+      if (recoveryInput.accessToken != null &&
+          recoveryInput.refreshToken != null) {
+        await Supabase.instance.client.auth
+            .setSession(recoveryInput.refreshToken!);
+      } else if (recoveryInput.authCode != null) {
+        await Supabase.instance.client.auth
+            .exchangeCodeForSession(recoveryInput.authCode!);
+      } else if (recoveryInput.tokenHash != null) {
+        await Supabase.instance.client.auth.verifyOTP(
+          tokenHash: recoveryInput.tokenHash,
+          type: OtpType.recovery,
+        );
       } else {
         await Supabase.instance.client.auth.verifyOTP(
           email: email,
-          token: token,
+          token: recoveryInput.otp,
           type: OtpType.recovery,
         );
       }
@@ -101,6 +91,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         }
       });
     } on AuthException catch (e) {
+      _showError(e.message);
+    } on FormatException catch (e) {
       _showError(e.message);
     } catch (_) {
       _showError('Verification failed. Check your code or link.');
