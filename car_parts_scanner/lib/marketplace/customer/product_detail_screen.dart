@@ -48,10 +48,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Row(children: [
             Icon(Icons.shopping_cart_checkout_rounded,
-                color: Colors.black, size: 18),
+                color: AppColors.onAccent, size: 18),
             SizedBox(width: 8),
             Text('Added to cart', style: AppTypography.label.copyWith(
-              fontSize: 13, fontWeight: FontWeight.w600, color: Colors.black)),
+              fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.onAccent)),
           ]),
           backgroundColor: kAccent,
           behavior: SnackBarBehavior.floating,
@@ -89,7 +89,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
               onPressed: () => Navigator.pop(ctx, true),
-              child: Text('Start New Cart', style: GoogleFonts.inter(color: Colors.black, fontWeight: FontWeight.w700)),
+              child: Text('Start New Cart', style: GoogleFonts.inter(color: AppColors.onAccent, fontWeight: FontWeight.w700)),
             ),
           ],
         ),
@@ -99,7 +99,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         await MarketplaceService.addToCart(widget.product.id, quantity: _qty, forceReplace: true);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text('Cart updated with parts from ${e.newShopName}', style: const TextStyle(color: Colors.black)),
+            content: Text('Cart updated with parts from ${e.newShopName}', style: TextStyle(color: AppColors.onAccent)),
             backgroundColor: kAccent,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -274,6 +274,27 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
                       // ── Specs grid ────────────────────────────────────────
                       _SpecsGrid(specs: _specs),
+                      if (product.compatibleCars.isNotEmpty) ...[
+                        SizedBox(height: 18),
+                        kSectionHeader('Fits Cars'),
+                        SizedBox(height: 10),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: product.compatibleCars.map((car) => Container(
+                            padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: kAccent.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: kAccent.withValues(alpha: 0.35)),
+                            ),
+                            child: Text(
+                              car,
+                              style: kBody(12, color: kTextPrimary, fw: FontWeight.w600),
+                            ),
+                          )).toList(),
+                        ),
+                      ],
                       SizedBox(height: 20),
 
                       // ── Description ───────────────────────────────────────

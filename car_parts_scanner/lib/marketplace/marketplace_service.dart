@@ -337,6 +337,7 @@ class MarketplaceService {
     String? categoryId,
     String? vendorId,
     String? searchQuery,
+    String? carModel,
     bool activeOnly = true,
   }) async {
     try {
@@ -350,14 +351,14 @@ class MarketplaceService {
         // Sanitize PostgREST filter delimiters to prevent syntax errors (PGRST100)
         final clean = searchQuery.replaceAll(RegExp(r'[,()%"]'), ' ').trim();
         if (clean.isNotEmpty) {
-          query = query.or('name.ilike.%$clean%,description.ilike.%$clean%');
+          query = query.or('name.ilike.%$clean%,description.ilike.%$clean%,sku.ilike.%$clean%');
         }
       }
       final data = await query.order('created_at', ascending: false);
       var prods = (data as List).map((m) => Product.fromMap(m)).toList();
 
-      // If no exact-phrase matches and query has multiple tokens (e.g. "Honda Civic Brake Pad"),
-      // search each term so that products matching the part name or vehicle model are returned.
+      // If no exact-phrase matches and query has multiple tokens (e.g. "Brake Pad"),
+      // search each term so matching part listings are returned.
       if (prods.isEmpty && searchQuery != null && searchQuery.trim().contains(' ')) {
         final sanitized = searchQuery.replaceAll(RegExp(r'[,()%"]'), ' ').trim();
         final tokens = sanitized
@@ -366,7 +367,7 @@ class MarketplaceService {
             .toList();
         if (tokens.isNotEmpty) {
           final orFilters = tokens
-              .map((t) => 'name.ilike.%$t%,description.ilike.%$t%')
+              .map((t) => 'name.ilike.%$t%,description.ilike.%$t%,sku.ilike.%$t%')
               .join(',');
           var fallbackQuery = _sb.from('products').select(
                 '*, vendor_profiles(shop_name, shop_logo_url), categories(name)',
@@ -377,6 +378,29 @@ class MarketplaceService {
           fallbackQuery = fallbackQuery.or(orFilters);
           final fallbackData = await fallbackQuery.order('created_at', ascending: false);
           prods = (fallbackData as List).map((m) => Product.fromMap(m)).toList();
+        }
+      }
+
+      // Filter by compatible car model when specified
+      if (carModel != null && carModel.trim().isNotEmpty) {
+        final carTokens = carModel
+            .toLowerCase()
+            .split(RegExp(r'\s+'))
+            .where((t) => t.length >= 2)
+            .toList();
+        if (carTokens.isNotEmpty) {
+          prods = prods.where((p) {
+            if (p.compatibleCars.isNotEmpty) {
+              return p.compatibleCars.any((c) {
+                final lc = c.toLowerCase();
+                if (lc == 'universal') return true;
+                return carTokens.every((t) => lc.contains(t));
+              });
+            }
+            // Fallback for older ads without compatible_cars populated
+            final haystack = '${p.name} ${p.description ?? ''}'.toLowerCase();
+            return carTokens.every((t) => haystack.contains(t));
+          }).toList();
         }
       }
       return prods;

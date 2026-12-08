@@ -211,13 +211,13 @@ class _PendingApprovalScreenState extends State<PendingApprovalScreen> {
                               height: 20,
                               width: 20,
                               child: CircularProgressIndicator(
-                                color: Colors.black,
+                                color: AppColors.onAccent,
                                 strokeWidth: 2,
                               ),
                             )
                           : Text(
                               'Check Status',
-                              style: AppTypography.label.copyWith(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black),
+                              style: AppTypography.label.copyWith(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.onAccent),
                             ),
                     ),
                   ),

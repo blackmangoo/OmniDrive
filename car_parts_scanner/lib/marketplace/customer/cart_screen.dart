@@ -123,7 +123,7 @@ class _CartScreenState extends State<CartScreen> {
             borderRadius: BorderRadius.circular(14),
           ),
           child: Text('Browse Market', style: AppTypography.label.copyWith(
-            fontWeight: FontWeight.w700, color: Colors.black)),
+            fontWeight: FontWeight.w700, color: AppColors.onAccent)),
         ),
       ),
     ]),
@@ -243,10 +243,10 @@ class _CartScreenState extends State<CartScreen> {
               child: _checkingOut
                   ? SizedBox(width: 20, height: 20,
                       child: CircularProgressIndicator(
-                        strokeWidth: 2.5, color: Colors.black))
+                        strokeWidth: 2.5, color: AppColors.onAccent))
                   : Text('Place Order · Rs ${_total.toStringAsFixed(0)}',
                       style: GoogleFonts.inter(fontSize: 15,
-                        fontWeight: FontWeight.w700, color: Colors.black)),
+                        fontWeight: FontWeight.w700, color: AppColors.onAccent)),
             ),
           ),
         ),

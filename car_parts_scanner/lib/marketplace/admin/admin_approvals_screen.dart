@@ -374,7 +374,7 @@ class _AdminApprovalsScreenState extends State<AdminApprovalsScreen> {
                           style: GoogleFonts.inter(
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
-                            color: Colors.black,
+                            color: AppColors.onAccent,
                           ),
                         ),
                       ),
@@ -445,7 +445,7 @@ class _SuccessFeedbackDialog extends StatelessWidget {
               ),
               child: Icon(
                 Icons.check_rounded,
-                color: Colors.black,
+                color: AppColors.onStatus,
                 size: 40,
               ),
             ).animate().scale(duration: 400.ms, curve: Curves.easeOutBack),

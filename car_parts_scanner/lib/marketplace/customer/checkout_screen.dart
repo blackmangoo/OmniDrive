@@ -193,12 +193,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               child: ElevatedButton.icon(
                 onPressed: _loading ? null : _placeOrder,
                 icon: _loading
-                    ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.black, strokeWidth: 2))
+                    ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: AppColors.onAccent, strokeWidth: 2))
                     : Icon(Icons.check_circle_rounded, size: 22),
                 label: Text('Place Order  •  Rs ${_total.toStringAsFixed(0)}',
                     style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.bold)),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: kAccent, foregroundColor: Colors.black,
+                  backgroundColor: kAccent, foregroundColor: AppColors.onAccent,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)), elevation: 0,
                 ),
               ),

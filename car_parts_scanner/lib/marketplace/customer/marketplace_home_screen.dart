@@ -18,7 +18,12 @@ import 'package:car_parts_scanner/core/theme/app_colors.dart';
 
 class MarketplaceHomeScreen extends StatefulWidget {
   final String? initialSearchQuery;
-  const MarketplaceHomeScreen({super.key, this.initialSearchQuery});
+  final String? initialCarFilter;
+  const MarketplaceHomeScreen({
+    super.key,
+    this.initialSearchQuery,
+    this.initialCarFilter,
+  });
   @override
   State<MarketplaceHomeScreen> createState() => _MarketplaceHomeScreenState();
 }
@@ -29,6 +34,7 @@ class _MarketplaceHomeScreenState extends State<MarketplaceHomeScreen> {
   List<Product> _products = [];
   bool _loading = true;
   String? _searchQuery;
+  String? _carFilter;
   int _cartCount = 0;
 
   static final _heroBanners = [
@@ -111,16 +117,22 @@ class _MarketplaceHomeScreenState extends State<MarketplaceHomeScreen> {
       _searchCtrl.text = q;
       _searchQuery = q;
     }
+    if (widget.initialCarFilter != null && widget.initialCarFilter!.trim().isNotEmpty) {
+      _carFilter = widget.initialCarFilter!.trim();
+    }
     _loadData();
   }
 
   @override
   void didUpdateWidget(MarketplaceHomeScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.initialSearchQuery != oldWidget.initialSearchQuery) {
+    if (widget.initialSearchQuery != oldWidget.initialSearchQuery ||
+        widget.initialCarFilter != oldWidget.initialCarFilter) {
       final q = widget.initialSearchQuery?.trim();
+      final c = widget.initialCarFilter?.trim();
       _searchCtrl.text = q ?? '';
       _searchQuery = (q != null && q.isNotEmpty) ? q : null;
+      _carFilter = (c != null && c.isNotEmpty) ? c : null;
       _loadData();
     }
   }
@@ -135,7 +147,10 @@ class _MarketplaceHomeScreenState extends State<MarketplaceHomeScreen> {
   Future<void> _loadData() async {
     if (mounted) setState(() => _loading = true);
     final cats = await MarketplaceService.fetchCategories();
-    final prods = await MarketplaceService.fetchProducts(searchQuery: _searchQuery);
+    final prods = await MarketplaceService.fetchProducts(
+      searchQuery: _searchQuery,
+      carModel: _carFilter,
+    );
     final cart = await MarketplaceService.fetchCart();
     if (mounted) {
       setState(() {
@@ -150,7 +165,9 @@ class _MarketplaceHomeScreenState extends State<MarketplaceHomeScreen> {
   @override
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: AppColors.isDark
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark,
       child: Scaffold(
         backgroundColor: kBg,
         body: RefreshIndicator(
@@ -181,7 +198,7 @@ class _MarketplaceHomeScreenState extends State<MarketplaceHomeScreen> {
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Icon(Icons.directions_car_rounded,
-                          color: Colors.black, size: 18),
+                          color: AppColors.onAccent, size: 18),
                     ),
                     SizedBox(width: 10),
                     Text('OmniDrive', style: AppTypography.title.copyWith(
@@ -206,7 +223,7 @@ class _MarketplaceHomeScreenState extends State<MarketplaceHomeScreen> {
                           decoration: BoxDecoration(
                               color: kAccent, shape: BoxShape.circle),
                           child: Center(child: Text('$_cartCount',
-                            style: TextStyle(fontSize: 9, color: Colors.black,
+                            style: TextStyle(fontSize: 9, color: AppColors.onAccent,
                                 fontWeight: FontWeight.w800))),
                         ),
                       ),
@@ -265,6 +282,39 @@ class _MarketplaceHomeScreenState extends State<MarketplaceHomeScreen> {
                       ),
                     ),
 
+                    // ── Active car filter chip ────────────────────────────
+                    if (_carFilter != null)
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
+                        child: Container(
+                          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: kAccent.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: kAccent.withValues(alpha: 0.4)),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(Icons.directions_car_rounded, color: kAccent, size: 16),
+                              SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  'Showing parts for $_carFilter',
+                                  style: kBody(12, color: kTextPrimary, fw: FontWeight.w600),
+                                ),
+                              ),
+                              GestureDetector(
+                                onTap: () {
+                                  setState(() => _carFilter = null);
+                                  _loadData();
+                                },
+                                child: Icon(Icons.close_rounded, color: kAccent, size: 18),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+
                     // ── Hero Banner ───────────────────────────────────────
                     SizedBox(
                       height: 160,
@@ -299,10 +349,10 @@ class _MarketplaceHomeScreenState extends State<MarketplaceHomeScreen> {
                                       children: [
                                         Text(b.title, style: GoogleFonts.inter(
                                           fontSize: 14, fontWeight: FontWeight.w700,
-                                          color: AppColors.textPrimary, height: 1.25, letterSpacing: -0.3)),
+                                          color: Colors.white, height: 1.25, letterSpacing: -0.3)),
                                         const SizedBox(height: 6),
                                         Text(b.subtitle, style: GoogleFonts.inter(
-                                          fontSize: 11, color: AppColors.textSecondary, height: 1.3)),
+                                          fontSize: 11, color: Colors.white70, height: 1.3)),
                                         const SizedBox(height: 12),
                                         Container(
                                           padding: const EdgeInsets.symmetric(
@@ -318,9 +368,9 @@ class _MarketplaceHomeScreenState extends State<MarketplaceHomeScreen> {
                                               Text('Explore Spares',
                                                 style: GoogleFonts.inter(fontSize: 11,
                                                   fontWeight: FontWeight.w600,
-                                                  color: AppColors.textPrimary, letterSpacing: -0.2)),
+                                                  color: Colors.white, letterSpacing: -0.2)),
                                               const SizedBox(width: 4),
-                                              Icon(Icons.arrow_forward_rounded, size: 12, color: AppColors.textPrimary),
+                                              Icon(Icons.arrow_forward_rounded, size: 12, color: Colors.white),
                                             ],
                                           ),
                                         ),
@@ -677,7 +727,7 @@ class _ProductCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Icon(Icons.add_rounded,
-                              color: Colors.black, size: 18),
+                              color: AppColors.onAccent, size: 18),
                         ),
                       ],
                     ),

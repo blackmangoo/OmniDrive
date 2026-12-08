@@ -243,12 +243,12 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                         width: 20,
                         height: 20,
                         child: CircularProgressIndicator(
-                          color: Colors.black,
+                          color: AppColors.onAccent,
                           strokeWidth: 2,
                         ),
                       )
-                    : Text("I've verified — Log In",
-                        style: AppTypography.label.copyWith(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black)),
+                    : Text("I've verified, Log In",
+                        style: AppTypography.label.copyWith(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.onAccent)),
               ),
             ),
           ),

@@ -173,8 +173,8 @@ class _VendorSignupScreenState extends State<VendorSignupScreen> {
                       ),
                       child: Center(
                         child: _loading
-                            ? SizedBox(width: 22, height: 22, child: CircularProgressIndicator(color: Colors.black, strokeWidth: 2.5))
-                            : Text('Create Vendor Account', style: AppTypography.label.copyWith(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black)),
+                            ? SizedBox(width: 22, height: 22, child: CircularProgressIndicator(color: AppColors.onAccent, strokeWidth: 2.5))
+                            : Text('Create Vendor Account', style: AppTypography.label.copyWith(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.onAccent)),
                       ),
                     ),
                   ),

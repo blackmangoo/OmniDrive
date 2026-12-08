@@ -100,19 +100,22 @@ class _ImageSearchScreenState extends State<ImageSearchScreen>
   }
 
   void _showResultsModal(PartDetectionResult result) async {
-    final searchQuery = await showModalBottomSheet<String>(
+    final selection = await showModalBottomSheet<({String partName, String? carModel})>(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (_) => _ResultsSheet(result: result),
     );
 
-    if (searchQuery != null && searchQuery.trim().isNotEmpty && mounted) {
+    if (selection != null && selection.partName.trim().isNotEmpty && mounted) {
       Navigator.push(
         context,
         MaterialPageRoute(
           builder: (_) => MarketplaceHomeScreen(
-            initialSearchQuery: searchQuery.trim(),
+            initialSearchQuery: selection.partName.trim(),
+            initialCarFilter: selection.carModel?.trim().isEmpty == true
+                ? null
+                : selection.carModel?.trim(),
           ),
         ),
       );
@@ -164,7 +167,7 @@ class _ImageSearchScreenState extends State<ImageSearchScreen>
                       SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'For better predictions, photograph the part on a white background.',
+                          'For best accuracy, place the part on a plain white background.',
                           style: AppTypography.caption.copyWith(
                             color: AppColors.textMuted,
                             fontSize: 12,
@@ -385,7 +388,7 @@ class _ImageSearchScreenState extends State<ImageSearchScreen>
             iconColor: AppColors.accent,
             title: 'Scan a Part',
             subtitle:
-                'Point the camera at any car part — YOLO11 identifies it in ~110ms.',
+                'Point your camera at any car part to identify it right away.',
           ),
         ),
         SizedBox(height: 12),
@@ -396,7 +399,7 @@ class _ImageSearchScreenState extends State<ImageSearchScreen>
             iconColor: AppColors.accent,
             title: 'Upload from Gallery',
             subtitle:
-                'Select an existing photo of a part and get instant AI identification.',
+                'Choose a clear photo from your gallery to identify the part.',
           ),
         ),
         SizedBox(height: 12),
@@ -405,9 +408,9 @@ class _ImageSearchScreenState extends State<ImageSearchScreen>
           child: _FeatureCard(
             icon: Icons.analytics_rounded,
             iconColor: AppColors.success,
-            title: '99.1% Top-1 Accuracy',
+            title: 'High-Accuracy Recognition',
             subtitle:
-                'Trained on 26,820 images across 50 car part classes (YOLO11 Large).',
+                'Trained on 26,820 images across 50 common car parts.',
           ),
         ),
         SizedBox(height: 12),
@@ -416,9 +419,9 @@ class _ImageSearchScreenState extends State<ImageSearchScreen>
           child: _FeatureCard(
             icon: Icons.store_rounded,
             iconColor: AppColors.accent,
-            title: 'Marketplace — Coming Soon',
+            title: 'Find Compatible Parts',
             subtitle:
-                'Vendor listings, real-time pricing and delivery — Phase 4.',
+                'Browse seller listings filtered to your car model.',
           ),
         ),
         SizedBox(height: 20),
@@ -558,15 +561,15 @@ class _ResultsSheet extends StatelessWidget {
   const _ResultsSheet({required this.result});
 
   Future<void> _openMarketplaceSearch(BuildContext context, String partName) async {
-    final query = await showModalBottomSheet<String>(
+    final selection = await showModalBottomSheet<({String partName, String? carModel})>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (_) => _CarModelPromptSheet(partName: partName),
     );
 
-    if (query != null && query.trim().isNotEmpty && context.mounted) {
-      Navigator.pop(context, query.trim());
+    if (selection != null && selection.partName.trim().isNotEmpty && context.mounted) {
+      Navigator.pop(context, selection);
     }
   }
 
@@ -747,18 +750,18 @@ class _ResultsSheet extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.storefront_rounded, color: Colors.black, size: 21),
+                      Icon(Icons.storefront_rounded, color: AppColors.onAccent, size: 21),
                       const SizedBox(width: 10),
                       Text(
                         'Search in Marketplace',
                         style: GoogleFonts.inter(
-                          color: Colors.black,
+                          color: AppColors.onAccent,
                           fontWeight: FontWeight.w700,
                           fontSize: 15,
                         ),
                       ),
                       const SizedBox(width: 6),
-                      const Icon(Icons.arrow_forward_rounded, color: Colors.black, size: 18),
+                      Icon(Icons.arrow_forward_rounded, color: AppColors.onAccent, size: 18),
                     ],
                   ),
                 ),
@@ -1075,9 +1078,12 @@ class _CarModelPromptSheetState extends State<_CarModelPromptSheet> {
     }
   }
 
-  String get _currentQuery {
+  ({String partName, String? carModel}) _buildSelection({bool includeCar = true}) {
     final model = _carCtrl.text.trim();
-    return model.isNotEmpty ? '$model ${widget.partName}' : widget.partName;
+    return (
+      partName: widget.partName,
+      carModel: includeCar && model.isNotEmpty ? model : null,
+    );
   }
 
   @override
@@ -1133,7 +1139,7 @@ class _CarModelPromptSheetState extends State<_CarModelPromptSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Find Compatible Spares',
+                        'Which car is this for?',
                         style: AppTypography.title.copyWith(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
@@ -1142,7 +1148,7 @@ class _CarModelPromptSheetState extends State<_CarModelPromptSheet> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Part detected: ${widget.partName}',
+                        'Part: ${widget.partName}. Only matching ads will be shown.',
                         style: AppTypography.caption.copyWith(
                           color: AppColors.accent,
                           fontWeight: FontWeight.w600,
@@ -1201,7 +1207,7 @@ class _CarModelPromptSheetState extends State<_CarModelPromptSheet> {
                       style: GoogleFonts.inter(
                         fontSize: 12,
                         fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                        color: isSelected ? Colors.black : AppColors.textPrimary,
+                        color: isSelected ? AppColors.onAccent : AppColors.textPrimary,
                       ),
                     ),
                     selected: isSelected,
@@ -1290,12 +1296,14 @@ class _CarModelPromptSheetState extends State<_CarModelPromptSheet> {
                   Icon(Icons.search_rounded, color: AppColors.accent, size: 18),
                   const SizedBox(width: 8),
                   Text(
-                    'Search query: ',
+                    'Filtering: ',
                     style: AppTypography.caption.copyWith(color: AppColors.textMuted),
                   ),
                   Expanded(
                     child: Text(
-                      _currentQuery,
+                      _carCtrl.text.trim().isNotEmpty
+                          ? '${widget.partName} for ${_carCtrl.text.trim()}'
+                          : '${widget.partName} (all vehicles)',
                       style: GoogleFonts.inter(
                         color: AppColors.textPrimary,
                         fontWeight: FontWeight.w700,
@@ -1315,7 +1323,7 @@ class _CarModelPromptSheetState extends State<_CarModelPromptSheet> {
               width: double.infinity,
               height: 52,
               child: TappableScale(
-                onTap: () => Navigator.pop(context, _currentQuery),
+                onTap: () => Navigator.pop(context, _buildSelection()),
                 child: Container(
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
@@ -1332,14 +1340,14 @@ class _CarModelPromptSheetState extends State<_CarModelPromptSheet> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.storefront_rounded, color: Colors.black, size: 20),
+                      Icon(Icons.storefront_rounded, color: AppColors.onAccent, size: 20),
                       const SizedBox(width: 8),
                       Text(
                         _carCtrl.text.trim().isNotEmpty
-                            ? 'Search ${_carCtrl.text.trim()} Spares'
-                            : 'Search Spares in Marketplace',
+                            ? 'Show ${_carCtrl.text.trim()} Ads'
+                            : 'Show All Matching Ads',
                         style: GoogleFonts.inter(
-                          color: Colors.black,
+                          color: AppColors.onAccent,
                           fontWeight: FontWeight.w700,
                           fontSize: 15,
                         ),
@@ -1354,9 +1362,9 @@ class _CarModelPromptSheetState extends State<_CarModelPromptSheet> {
               const SizedBox(height: 10),
               Center(
                 child: TextButton(
-                  onPressed: () => Navigator.pop(context, widget.partName),
+                  onPressed: () => Navigator.pop(context, _buildSelection(includeCar: false)),
                   child: Text(
-                    'Search "${widget.partName}" Only (All Vehicles)',
+                    'Show "${widget.partName}" for All Cars',
                     style: AppTypography.body.copyWith(
                       color: AppColors.textMuted,
                       fontSize: 12,

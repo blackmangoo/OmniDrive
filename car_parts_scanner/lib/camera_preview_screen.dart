@@ -194,17 +194,17 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen>
                       children: [
                         _TipRow(
                           icon: Icons.crop_free_rounded,
-                          text: 'Fill the frame — part should cover 70%+ of view',
+                          text: 'Fill the frame so the part covers most of the view',
                         ),
                         SizedBox(height: 8),
                         _TipRow(
                           icon: Icons.wb_sunny_outlined,
-                          text: 'Use good lighting — avoid shadows on the part',
+                          text: 'Use bright, even lighting and avoid harsh shadows',
                         ),
                         SizedBox(height: 8),
                         _TipRow(
                           icon: Icons.motion_photos_off_outlined,
-                          text: 'Hold steady — avoid motion blur for best accuracy',
+                          text: 'Hold steady for a clear, sharp photo',
                         ),
                       ],
                     ),

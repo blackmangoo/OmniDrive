@@ -123,6 +123,7 @@ class Product {
   final List<String> images;
   final String? sku;
   final bool isActive;
+  final List<String> compatibleCars;
   // Joined vendor info (optional)
   final String? vendorShopName;
   final String? vendorLogoUrl;
@@ -140,6 +141,7 @@ class Product {
     this.images = const [],
     this.sku,
     this.isActive = true,
+    this.compatibleCars = const [],
     this.vendorShopName,
     this.vendorLogoUrl,
   });
@@ -158,6 +160,7 @@ class Product {
       images: List<String>.from(m['images'] as List? ?? []),
       sku: m['sku'] as String?,
       isActive: m['is_active'] as bool? ?? true,
+      compatibleCars: List<String>.from(m['compatible_cars'] as List? ?? []),
       vendorShopName: m['vendor_profiles']?['shop_name'] as String?,
       vendorLogoUrl: m['vendor_profiles']?['shop_logo_url'] as String?,
     );

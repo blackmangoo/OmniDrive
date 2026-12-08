@@ -26,12 +26,25 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
   final _stockCtrl  = TextEditingController();
   final _descCtrl   = TextEditingController();
   final _skuCtrl    = TextEditingController();
+  final _carCtrl    = TextEditingController();
   bool _loading = false;
   bool _isActive = true;
   List<String> _existingImages = [];
   final List<File> _newImages = [];
   List<Category> _categories = [];
   String? _selectedCategoryId;
+  List<String> _compatibleCars = [];
+
+  static const _commonCarModels = [
+    'Universal',
+    'Honda Civic',
+    'Honda City',
+    'Toyota Corolla',
+    'Toyota Yaris',
+    'Suzuki Alto',
+    'Suzuki Swift',
+    'Suzuki Cultus',
+  ];
 
   bool get isEditing => widget.product != null;
 
@@ -50,15 +63,29 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
       _isActive       = p.isActive;
       _existingImages = List.from(p.images);
       _selectedCategoryId = p.categoryId;
+      _compatibleCars = List.from(p.compatibleCars);
     }
   }
 
   @override
   void dispose() {
-    for (final c in [_nameCtrl, _priceCtrl, _cmpCtrl, _stockCtrl, _descCtrl, _skuCtrl]) {
+    for (final c in [_nameCtrl, _priceCtrl, _cmpCtrl, _stockCtrl, _descCtrl, _skuCtrl, _carCtrl]) {
       c.dispose();
     }
     super.dispose();
+  }
+
+  void _addCarModelsFromInput() {
+    final raw = _carCtrl.text.trim();
+    if (raw.isEmpty) return;
+    final parts = raw.split(',').map((s) => s.trim()).where((s) => s.isNotEmpty);
+    setState(() {
+      for (final model in parts) {
+        final exists = _compatibleCars.any((c) => c.toLowerCase() == model.toLowerCase());
+        if (!exists) _compatibleCars.add(model);
+      }
+      _carCtrl.clear();
+    });
   }
 
   Future<void> _loadCategories() async {
@@ -72,6 +99,7 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
   }
 
   Future<void> _save() async {
+    _addCarModelsFromInput();
     if (!_formKey.currentState!.validate()) return;
     final nav = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -96,6 +124,7 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
         'is_active':      _isActive,
         'category_id':    _selectedCategoryId,
         'images':         allImages,
+        'compatible_cars': _compatibleCars,
       };
 
       if (isEditing) {
@@ -262,6 +291,100 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
 
                     SizedBox(height: 24),
 
+                    // ── Compatible Car Models ─────────────────────────────
+                    _sectionHeader('Compatible Car Models'),
+                    SizedBox(height: 6),
+                    Text(
+                      'Add the car models this part fits so buyers searching for their car see your listing.',
+                      style: GoogleFonts.inter(color: AppColors.textMuted, fontSize: 12),
+                    ),
+                    SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: _carCtrl,
+                            style: GoogleFonts.inter(color: AppColors.textPrimary, fontSize: 14),
+                            onSubmitted: (_) => _addCarModelsFromInput(),
+                            decoration: InputDecoration(
+                              hintText: 'e.g. Honda Civic, Toyota Corolla',
+                              hintStyle: GoogleFonts.inter(color: AppColors.textMuted.withValues(alpha: 0.5)),
+                              filled: true,
+                              fillColor: kSurface,
+                              contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: kBorder)),
+                              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: kBorder)),
+                              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: kAccent, width: 1.5)),
+                            ),
+                          ),
+                        ),
+                        SizedBox(width: 8),
+                        TappableScale(
+                          onTap: _addCarModelsFromInput,
+                          child: Container(
+                            height: 46,
+                            padding: EdgeInsets.symmetric(horizontal: 16),
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: kAccent,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text('Add', style: GoogleFonts.inter(color: AppColors.onAccent, fontWeight: FontWeight.w700, fontSize: 13)),
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: _commonCarModels.map((model) {
+                        final selected = _compatibleCars.any((c) => c.toLowerCase() == model.toLowerCase());
+                        return FilterChip(
+                          label: Text(
+                            model,
+                            style: GoogleFonts.inter(
+                              fontSize: 12,
+                              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                              color: selected ? AppColors.onAccent : AppColors.textSecondary,
+                            ),
+                          ),
+                          selected: selected,
+                          selectedColor: kAccent,
+                          backgroundColor: kSurface,
+                          checkmarkColor: AppColors.onAccent,
+                          side: BorderSide(color: selected ? kAccent : kBorder),
+                          onSelected: (on) {
+                            setState(() {
+                              if (on) {
+                                if (!selected) _compatibleCars.add(model);
+                              } else {
+                                _compatibleCars.removeWhere((c) => c.toLowerCase() == model.toLowerCase());
+                              }
+                            });
+                          },
+                        );
+                      }).toList(),
+                    ),
+                    if (_compatibleCars.any((c) => !_commonCarModels.any((m) => m.toLowerCase() == c.toLowerCase()))) ...[
+                      SizedBox(height: 10),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: _compatibleCars
+                            .where((c) => !_commonCarModels.any((m) => m.toLowerCase() == c.toLowerCase()))
+                            .map((car) => Chip(
+                                  label: Text(car, style: GoogleFonts.inter(color: AppColors.onAccent, fontSize: 12, fontWeight: FontWeight.w600)),
+                                  backgroundColor: kAccent,
+                                  deleteIcon: Icon(Icons.close_rounded, size: 16, color: AppColors.onAccent),
+                                  onDeleted: () => setState(() => _compatibleCars.remove(car)),
+                                ))
+                            .toList(),
+                      ),
+                    ],
+
+                    SizedBox(height: 24),
+
                     // ── Pricing & Stock ────────────────────────────────────
                     _sectionHeader('Pricing & Stock'),
                     SizedBox(height: 12),
@@ -310,9 +433,9 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: _loading
-                        ? SizedBox(width: 22, height: 22, child: CircularProgressIndicator(color: Colors.black, strokeWidth: 2.5))
+                        ? SizedBox(width: 22, height: 22, child: CircularProgressIndicator(color: AppColors.onAccent, strokeWidth: 2.5))
                         : Text(isEditing ? 'Save Changes' : 'Add to Catalogue',
-                            style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black)),
+                            style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.onAccent)),
                   ),
                 ),
               ),
